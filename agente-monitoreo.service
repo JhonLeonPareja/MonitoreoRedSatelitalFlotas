@@ -1,0 +1,20 @@
+[Unit]
+Description=Agente de Monitoreo y Mitigación de Red — Proyecto de Grado
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/home/Jhon/Documentos/Monitoreo
+ExecStart=/usr/bin/python3 /home/Jhon/Documentos/Monitoreo/agente.py
+Restart=on-failure
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+# Variables de entorno opcionales
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target

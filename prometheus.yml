@@ -1,0 +1,16 @@
+global:
+  scrape_interval:     5s   # Con qué frecuencia Prometheus recoge métricas
+  evaluation_interval: 15s  # Con qué frecuencia evalúa reglas de alerta
+
+scrape_configs:
+  - job_name: "agente_monitoreo_red"
+    static_configs:
+      - targets: ["host.docker.internal:8000"]
+        labels:
+          host: "bazzite-local"
+          proyecto: "monitoreo-red-pg"
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: []   # Sin Alertmanager por ahora

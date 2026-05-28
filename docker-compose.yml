@@ -1,0 +1,56 @@
+version: "3.9"
+
+# ============================================================
+#  Stack de observabilidad: Prometheus + Grafana
+#  Proyecto de Grado — Monitoreo de Red
+# ============================================================
+#  Iniciar:  docker compose up -d
+#  Detener:  docker compose down
+#  Grafana:  http://localhost:3000  (admin / admin)
+#  Prometheus: http://localhost:9090
+# ============================================================
+
+services:
+
+  prometheus:
+    image: prom/prometheus:v2.52.0
+    container_name: prom_monitoreo
+    restart: unless-stopped
+    user: "0"           # Corre como root dentro del contenedor (Podman rootless → UID del host)
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro,z
+      - prometheus_data:/prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=30d"
+      - "--web.enable-lifecycle"
+    extra_hosts:
+      # Permite que el contenedor acceda al agente en el host real
+      - "host.docker.internal:host-gateway"
+
+  grafana:
+    image: grafana/grafana:11.0.0
+    container_name: grafana_monitoreo
+    restart: unless-stopped
+    user: "0"           # Podman rootless: evita permission denied en bind-mounts
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_USERS_ALLOW_SIGN_UP=false
+      - GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH=/dashboards/red.json
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro,z
+      - ./grafana/dashboards:/dashboards:ro,z
+    depends_on:
+      - prometheus
+
+volumes:
+  prometheus_data:
+  grafana_data:
+
